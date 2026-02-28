@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="水分補給カウンター">
+    <title>水分補給カウンター</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .water-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .water-amount {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .water-amount span {
+            font-size: 28px;
+            color: #999;
+        }
+
+        .water-goal {
+            font-size: 14px;
+            color: #bbb;
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-percentage {
+            text-align: center;
+            font-size: 13px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .add-btn {
+            padding: 18px 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            active-action: scale(0.95);
+        }
+
+        .add-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-group:nth-child(1) .add-btn:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+
+        .button-group:nth-child(1) .add-btn:nth-child(2):hover {
+            box-shadow: 0 12px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .button-group:nth-child(1) .add-btn:nth-child(2):active {
+            box-shadow: 0 4px 10px rgba(245, 87, 108, 0.2);
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            color: #999;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            border-color: #ccc;
+            color: #666;
+            background: #f9f9f9;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.98);
+        }
+
+        .message {
+            text-align: center;
+            font-size: 13px;
+            color: #667eea;
+            font-weight: 600;
+            min-height: 20px;
+            margin-top: 10px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* iPad and larger screens */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 500px;
+                padding: 40px 30px;
+            }
+
+            .water-amount {
+                font-size: 56px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+            .add-btn {
+                padding: 20px;
+                font-size: 18px;
+            }
+        }
+
+        /* Landscape mode */
+        @media (max-height: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header {
+                margin-bottom: 15px;
+            }
+
+            .water-display {
+                margin-bottom: 15px;
+            }
+
+            .progress-container {
+                margin-bottom: 15px;
+            }
+
+            .button-group {
+                gap: 10px;
+            }
+
+            .add-btn {
+                padding: 14px 12px;
+                font-size: 14px;
+            }
+        }
+
+        /* Celebration animation */
+        @keyframes celebrate {
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+            50% {
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .celebrating {
+            animation: celebrate 0.5s ease !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💧 水分補給カウンター</h1>
+            <p>毎日2リットル目指そう</p>
+        </div>
+
+        <div class="water-display">
+            <div class="water-amount">
+                <span id="current-water">0</span><span>ml</span>
+            </div>
+            <div class="water-goal">/ 2000 ml</div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-percentage" id="progress-percentage">0%</div>
+        </div>
+
+        <div class="button-group">
+            <button class="add-btn" onclick="addWater(250)">+250ml</button>
+            <button class="add-btn" onclick="addWater(500)">+500ml</button>
+        </div>
+
+        <div class="button-group">
+            <button class="add-btn" onclick="addWater(750)">+750ml</button>
+            <button class="add-btn" onclick="addWater(1000)">+1L</button>
+        </div>
+
+        <button class="reset-btn" onclick="resetWater()">リセット</button>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'water-intake';
+        const DAILY_GOAL = 2000;
+        const messageElement = document.getElementById('message');
+        let messageTimeout;
+
+        // Initialize on load
+        function init() {
+            const today = new Date().toDateString();
+            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+            // Check if date changed, reset if needed
+            if (stored.date !== today) {
+                stored.amount = 0;
+                stored.date = today;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+            }
+
+            updateDisplay();
+        }
+
+        function addWater(amount) {
+            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"amount":0}');
+            stored.amount += amount;
+            stored.date = new Date().toDateString();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+
+            updateDisplay();
+            showMessage(amount);
+            animateContainer();
+
+            // Celebrate when goal is reached
+            if (stored.amount >= DAILY_GOAL && stored.amount - amount < DAILY_GOAL) {
+                celebrate();
+            }
+        }
+
+        function resetWater() {
+            if (confirm('本当にリセットしますか？')) {
+                const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                stored.amount = 0;
+                stored.date = new Date().toDateString();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+                updateDisplay();
+                showMessage('リセットしました！');
+            }
+        }
+
+        function updateDisplay() {
+            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"amount":0}');
+            const amount = stored.amount;
+            const percentage = Math.min(Math.round((amount / DAILY_GOAL) * 100), 100);
+
+            document.getElementById('current-water').textContent = amount;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-percentage').textContent = percentage + '%';
+        }
+
+        function showMessage(amount) {
+            clearTimeout(messageTimeout);
+            const messages = {
+                250: '💪 グッジョブ！',
+                500: '🎉 いいペース！',
+                750: '✨ 調子いい！',
+                1000: '🔥 素晴らしい！'
+            };
+            messageElement.textContent = messages[amount] || '➕ 追加しました！';
+            messageElement.style.color = '#667eea';
+            messageTimeout = setTimeout(() => {
+                messageElement.textContent = '';
+            }, 2000);
+        }
+
+        function animateContainer() {
+            const container = document.querySelector('.container');
+            container.style.animation = 'celebrate 0.4s ease';
+            setTimeout(() => {
+                container.style.animation = '';
+            }, 400);
+        }
+
+        function celebrate() {
+            messageElement.textContent = '🎊 2リットル達成！おめでとう！';
+            messageElement.style.color = '#f5576c';
+            messageElement.style.fontSize = '16px';
+            messageElement.style.fontWeight = '700';
+            const container = document.querySelector('.container');
+            container.classList.add('celebrating');
+            setTimeout(() => {
+                container.classList.remove('celebrating');
+            }, 500);
+            messageTimeout = setTimeout(() => {
+                messageElement.textContent = '';
+                messageElement.style.fontSize = '13px';
+                messageElement.style.fontWeight = '600';
+            }, 3000);
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', init);
+        // Also update display periodically in case storage changes in other tabs
+        setInterval(updateDisplay, 1000);
+    </script>
+</body>
+</html>
